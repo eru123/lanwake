@@ -1,2 +1,24 @@
+# Build output
 build/
 *.apk
+*.aab
+*.idsig
+
+# Signing keys and secrets. Never commit these.
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pem
+
+# Website build output
+web/node_modules/
+web/dist/
+web/dist-ssr/
+
+# Editors and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Claude outputs
