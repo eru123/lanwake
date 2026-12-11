@@ -1,60 +1,58 @@
 # LAN Wake
 
-A tiny, dependency-free Wake-on-LAN app for Android. Built with a plain text
-editor — no Gradle, no Android Studio, just `javac`, `d8`, and `aapt2`.
-
-![APK size: ~17KB](https://img.shields.io/badge/APK-17KB-blue)
+LAN Wake is a small Wake-on-LAN app for Android. It has no third-party libraries. You build it with `javac`, `d8` and `aapt2`. You do not need Gradle or Android Studio.
 
 ## Features
 
-- **One-tap wake** — big power button for the selected device; sends the magic
-  packet 3× to the global broadcast (`255.255.255.255:9`) and the subnet
-  broadcast of your Wi-Fi/Ethernet network (works with any prefix length)
-- **Saved devices** — name + MAC, quick-wake button on every row, edit/delete
-  from the ⋮ menu or long-press
-- **Keep awake** — foreground service that re-sends every 60 seconds to the
-  selected device, with a Stop button in the notification
-- **Network status** — shows whether you're on Wi-Fi/Ethernet and your IP
-- MAC input auto-formats as you type (`AA:BB:CC:DD:EE:FF`, `AA-BB-…` or bare hex)
-- Light and dark mode, edge-to-edge layout, no third-party libraries
+- **One-tap wake.** Tap the power button to wake the selected computer. The app sends the magic packet 3 times to `255.255.255.255:9` and to the subnet broadcast of your network.
+- **Saved devices.** Save each computer by name and MAC address. Each row has a wake button. Edit or delete a device from the row menu.
+- **Keep awake.** A foreground service sends the packet every 60 seconds. Stop it from the notification.
+- **Network status.** The header shows the network type and your IP address.
+- **MAC input.** The app adds the colons as you type.
+- **Light and dark mode.** The app follows the system theme.
 
 ## How a magic packet works
 
-102 bytes: `FF` ×6 followed by the target MAC repeated 16 times, sent as a
-UDP broadcast. There's no handshake and no reply — the target machine's NIC
-hardware-matches the pattern while the machine is powered off (drawing
-standby power) and pulls the power-on line. The OS and CPU are completely
-off; only the Ethernet card is listening.
+A magic packet has 102 bytes. It starts with 6 bytes of `FF`. Then the target MAC address repeats 16 times. The app sends it as a UDP broadcast.
 
-Because it's a Layer-2 broadcast, it only works **on the same LAN** — routers
-never forward it.
+The network card of the computer listens for this pattern while the computer is off. When it finds a match, it turns the computer on. Routers do not forward broadcasts, so the phone and the computer must be on the same network.
 
 ## Build
 
-Requires only a JDK and the Android SDK command-line tools (build-tools 35,
-platform 34):
+You need a JDK and the Android SDK command-line tools: build-tools 35 and platform 34.
 
 ```sh
-SDK=~/android-sdk ./build.sh            # → build/LANWake.apk (debug key)
+SDK=~/android-sdk ./build.sh
 ```
 
-For a release build, sign with your own keystore:
+The output is `build/LANWake.apk`, signed with the debug key.
+
+To sign with your own key, create a keystore one time:
 
 ```sh
 keytool -genkeypair -v -keystore release.jks -alias lanwake \
   -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then build with it:
+
+```sh
 KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=lanwake ./build.sh
 ```
 
-The UI is built in code (`MainActivity`), icons are drawn on a `Canvas`
-(`IconDrawable`), and the only resources are the launcher icon in `res/`.
-Play Store graphics live in `store/`.
+Keep `release.jks` and its password in a safe place outside the repo. You need the same key for every update.
+
+## Project layout
+
+- `src/` contains the Java code. `MainActivity` builds the UI in code.
+- `IconDrawable` draws the icons on a `Canvas`.
+- `res/` contains only the launcher icon.
+- `store/` contains the Google Play icon, feature graphic and screenshots.
 
 ## Install
 
-Sideload the APK (allow "unknown sources"). Android will warn that the app
-isn't from a store; it's self-signed.
+Install the APK on your phone. Android shows a warning because the app does not come from a store.
 
 ## License
 
-MIT — do whatever you want.
+MIT

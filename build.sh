@@ -14,29 +14,29 @@ KEY_ALIAS=${KEY_ALIAS:-}
 
 rm -rf build && mkdir -p build/obj build/dex
 
-echo "› compiling java"
+echo "Compiling Java"
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" \
   -d build/obj src/com/jericho/wol/*.java
 
-echo "› dexing"
+echo "Converting to DEX"
 "$BT/d8" --release --lib "$JAR" --min-api 24 --output build/dex \
   $(find build/obj -name '*.class')
 
-echo "› compiling resources"
+echo "Compiling resources"
 "$BT/aapt2" compile --dir res -o build/res.zip
 
-echo "› linking"
+echo "Linking"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml \
   --min-sdk-version 24 --target-sdk-version 34 \
   -o build/app.unsigned.apk build/res.zip
 
-echo "› packaging"
+echo "Packaging"
 (cd build && zip -qj app.unsigned.apk dex/classes.dex)
 "$BT/zipalign" -f -p 4 build/app.unsigned.apk build/app.aligned.apk
 
-echo "› signing"
+echo "Signing"
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" \
   ${KEY_ALIAS:+--ks-key-alias "$KEY_ALIAS"} \
   --out build/LANWake.apk build/app.aligned.apk
 
-echo "✓ build/LANWake.apk"
+echo "Done: build/LANWake.apk"

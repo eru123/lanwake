@@ -81,8 +81,7 @@ public class MainActivity extends Activity {
     private Switch keepSwitch;
     private TextView keepDesc;
 
-    // hero widgets (rebuilt with the hero)
-    private View powerButton, pulseRing;
+        private View powerButton, pulseRing;
     private ImageView statusIcon;
     private TextView statusText;
     private ValueAnimator pulse;
@@ -92,7 +91,6 @@ public class MainActivity extends Activity {
     private boolean suppressSwitch;
     private ConnectivityManager.NetworkCallback netCallback;
 
-    // ───────────────────────────── lifecycle ─────────────────────────────
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,7 +148,6 @@ public class MainActivity extends Activity {
         w.getDecorView().setSystemUiVisibility(flags);
     }
 
-    // ───────────────────────────── layout ─────────────────────────────
 
     private View buildScreen() {
         final ScrollView scroll = new ScrollView(this);
@@ -166,7 +163,7 @@ public class MainActivity extends Activity {
         scroll.addView(content, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Pad for the status bar / navigation bar (we draw edge-to-edge).
+        // The app draws edge-to-edge, so pad for the status bar and navigation bar.
         scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @SuppressWarnings("deprecation")
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
@@ -176,7 +173,6 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Header
         LinearLayout header = row();
         header.setPadding(0, dp(12), 0, 0);
         LinearLayout titles = new LinearLayout(this);
@@ -202,11 +198,9 @@ public class MainActivity extends Activity {
         header.addView(add);
         content.addView(header);
 
-        // Hero card
         heroHolder = new FrameLayout(this);
         content.addView(heroHolder, marginTop(20));
 
-        // Devices section
         devicesHeader = row();
         devicesHeader.setPadding(dp(2), 0, 0, dp(12));
         devicesHeader.addView(text("Devices", 17, p.text, bold));
@@ -223,16 +217,13 @@ public class MainActivity extends Activity {
         deviceList.setOrientation(LinearLayout.VERTICAL);
         content.addView(deviceList);
 
-        // Keep awake
         keepCard = buildKeepCard();
         content.addView(keepCard, marginTop(6));
 
-        // Tip
         content.addView(buildTip("Wake-on-LAN only works on your local network. If a computer "
-                + "doesn't wake, enable Wake-on-LAN in its BIOS/UEFI and network adapter settings."),
+                + "doesn't wake, enable Wake-on-LAN in its BIOS or UEFI and in its network adapter settings."),
                 marginTop(14));
 
-        // Version
         TextView ver = text("LAN Wake " + versionName(), 12, p.textMuted, null);
         ver.setGravity(Gravity.CENTER);
         ver.setAlpha(0.7f);
@@ -298,7 +289,6 @@ public class MainActivity extends Activity {
         return tip;
     }
 
-    // ───────────────────────────── rendering ─────────────────────────────
 
     private void render() {
         renderHero();
@@ -363,7 +353,6 @@ public class MainActivity extends Activity {
         mac.setGravity(Gravity.CENTER);
         card.addView(mac, marginTop(4));
 
-        // Power button with halo
         FrameLayout pw = new FrameLayout(this);
         pw.setClipChildren(false);
         pulseRing = new View(this);
@@ -534,7 +523,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ───────────────────────────── actions ─────────────────────────────
 
     private void select(String mac) {
         if (mac != null && mac.equals(selectedMac)) return;
@@ -546,7 +534,7 @@ public class MainActivity extends Activity {
             getSharedPreferences(WakeService.PREFS, MODE_PRIVATE).edit()
                     .putString(WakeService.KEY_MAC, d.mac)
                     .putString(WakeService.KEY_NAME, d.hasName() ? d.name : WolSender.formatMac(d.mac)).apply();
-            startWakeService(); // nudges the service to send now and refresh its notification
+            startWakeService(); // makes the service send now and refresh its notification
         }
         render();
     }
@@ -651,7 +639,6 @@ public class MainActivity extends Activity {
         else startService(svc);
     }
 
-    // ───────────────────────────── storage ─────────────────────────────
 
     private void loadDevices() {
         devices.clear();
@@ -679,7 +666,7 @@ public class MainActivity extends Activity {
         loadDevices();
         boolean wasSelected = old != null && old.mac.equals(selectedMac);
         if (old == null || wasSelected) {
-            selectedMac = null; // force select() to persist + update service
+            selectedMac = null; // forces select() to save and update the service
             select(mac);
         } else {
             render();
@@ -706,7 +693,6 @@ public class MainActivity extends Activity {
         render();
     }
 
-    // ───────────────────────────── dialogs ─────────────────────────────
 
     /** Bottom sheet with a rounded top, dimmed background and slide-up animation. */
     private Dialog sheet(View body) {
@@ -812,7 +798,7 @@ public class MainActivity extends Activity {
         body.addView(sub, marginTop(4));
 
         body.addView(fieldLabel("Name"), marginTop(18));
-        final EditText name = field("e.g. Office desktop", false);
+        final EditText name = field("For example, Office desktop", false);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(40)});
@@ -914,7 +900,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ───────────────────────────── view helpers ─────────────────────────────
 
     private int dp(float v) { return Math.round(v * density); }
 
@@ -934,7 +919,7 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    /** MAC in the UI font with tabular (fixed-width) digits — Android's monospace spaces colons too wide. */
+    /** Tabular digits keep MACs aligned. Android monospace spaces the colons too wide. */
     private TextView macText(String mac, float sp) {
         TextView t = text(WolSender.formatMac(mac), sp, p.textMuted, medium);
         t.setFontFeatureSettings("tnum");

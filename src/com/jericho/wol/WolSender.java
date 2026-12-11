@@ -23,8 +23,8 @@ final class WolSender {
     static final class LocalNet {
         final Network network;
         final String type;        // "Wi-Fi" or "Ethernet"
-        final String ip;          // e.g. 192.168.1.42 (may be null)
-        final InetAddress broadcast; // subnet broadcast (may be null)
+        final String ip;          // for example 192.168.1.42, or null
+        final InetAddress broadcast; // subnet broadcast, or null
 
         LocalNet(Network network, String type, String ip, InetAddress broadcast) {
             this.network = network;
@@ -42,7 +42,7 @@ final class WolSender {
         return clean.matches("[0-9A-F]{12}") ? clean : null;
     }
 
-    /** F8B156BCC163 -> F8:B1:56:BC:C1:63 (works on partial input too). */
+    /** Formats F8B156BCC163 as F8:B1:56:BC:C1:63. Also formats partial input. */
     static String formatMac(String hex) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < hex.length(); i += 2) {
@@ -65,7 +65,7 @@ final class WolSender {
         return packet;
     }
 
-    /** Finds the Wi-Fi / Ethernet network, preferring the default one. */
+    /** Finds the Wi-Fi or Ethernet network. Prefers the default network. */
     @SuppressWarnings("deprecation")
     static LocalNet localNet(Context ctx) {
         ConnectivityManager cm = (ConnectivityManager)
@@ -117,7 +117,7 @@ final class WolSender {
 
     /**
      * Sends the magic packet {@code rounds} times to the limited broadcast and the
-     * subnet broadcast of the local network. Blocking — call off the main thread.
+     * subnet broadcast of the local network. Blocks, so call it off the main thread.
      * Returns the number of datagrams sent.
      */
     static int send(Context ctx, String mac, int rounds, long gapMs) {
@@ -134,7 +134,7 @@ final class WolSender {
         int sent = 0;
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.setBroadcast(true);
-            // Make sure packets leave through the LAN even if mobile data is the default route.
+            // Mobile data can be the default route, so bind the socket to the LAN.
             if (net != null) {
                 try { net.network.bindSocket(socket); } catch (Exception ignored) {}
             }

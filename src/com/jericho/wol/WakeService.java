@@ -27,7 +27,7 @@ public class WakeService extends Service {
     static final int NOTIF_ID = 1;
     static final long INTERVAL_MS = 60_000;
 
-    /** True while the service is alive; the UI reads this to sync the switch. */
+    /** True while the service runs. The UI reads it to set the switch. */
     static volatile boolean running;
 
     private volatile Thread worker;
@@ -62,7 +62,7 @@ public class WakeService extends Service {
             worker = new Thread(new WakeLoop(), "lanwake-loop");
             worker.start();
         } else {
-            worker.interrupt(); // device changed: send now instead of waiting for the next tick
+            worker.interrupt(); // device changed, so send now and do not wait for the next tick
         }
         return START_STICKY;
     }
@@ -78,7 +78,7 @@ public class WakeService extends Service {
         super.onDestroy();
     }
 
-    /** Android 15+ limits dataSync services to 6h/day; stop cleanly when the limit is hit. */
+    /** Android 15 and later stop dataSync services after 6 hours a day. Stop cleanly at the limit. */
     public void onTimeout(int startId) {
         stopSelf();
     }
@@ -96,11 +96,11 @@ public class WakeService extends Service {
                 String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
                 updateNotification(sent > 0
                         ? "Last packet sent " + time + " · every 60 s"
-                        : "Couldn't send at " + time + " — not on Wi-Fi?");
+                        : "Couldn't send at " + time + ". Check your Wi-Fi.");
                 try {
                     Thread.sleep(INTERVAL_MS);
                 } catch (InterruptedException e) {
-                    if (worker != me) return; // stopped; otherwise loop and send immediately
+                    if (worker != me) return; // stopped. If not, loop and send at once.
                 }
             }
         }
