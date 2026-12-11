@@ -7,14 +7,16 @@ editor — no Gradle, no Android Studio, just `javac`, `d8`, and `aapt2`.
 
 ## Features
 
-- **Wake** — sends the magic packet 3× to both the global broadcast
-  (`255.255.255.255:9`) and the current Wi-Fi subnet broadcast
-- **Background service** — toggle it on and it auto-sends every 60 seconds as
-  a foreground service (survives app close / screen off, shows an ongoing
-  notification with the send count)
-- **Saved devices** — name + MAC, tap a row to load it back into the form,
-  ✕ to delete
-- MACs accept `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF`, or bare hex
+- **One-tap wake** — big power button for the selected device; sends the magic
+  packet 3× to the global broadcast (`255.255.255.255:9`) and the subnet
+  broadcast of your Wi-Fi/Ethernet network (works with any prefix length)
+- **Saved devices** — name + MAC, quick-wake button on every row, edit/delete
+  from the ⋮ menu or long-press
+- **Keep awake** — foreground service that re-sends every 60 seconds to the
+  selected device, with a Stop button in the notification
+- **Network status** — shows whether you're on Wi-Fi/Ethernet and your IP
+- MAC input auto-formats as you type (`AA:BB:CC:DD:EE:FF`, `AA-BB-…` or bare hex)
+- Light and dark mode, edge-to-edge layout, no third-party libraries
 
 ## How a magic packet works
 
@@ -29,37 +31,24 @@ never forward it.
 
 ## Build
 
-Requires only a JDK and the Android SDK command-line build tools:
+Requires only a JDK and the Android SDK command-line tools (build-tools 35,
+platform 34):
 
 ```sh
-SDK=$HOME/android-sdk
-BT=$SDK/build-tools/35.0.0
-
-# compile (Java 8 target, no lambdas — plain anonymous classes)
-javac -source 8 -target 8 \
-  -bootclasspath $SDK/platforms/android-34/android.jar \
-  -d build/obj src/com/jericho/wol/*.java
-
-# dex
-$BT/d8 --release --lib $SDK/platforms/android-34/android.jar \
-  --min-api 24 --output build/apk $(find build/obj -name '*.class')
-
-# package
-$BT/aapt2 link -I $SDK/platforms/android-34/android.jar \
-  --manifest AndroidManifest.xml \
-  --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2 \
-  -o build/app.unsigned.apk
-
-# assemble + sign
-cd build
-zip -qj app.unsigned.apk apk/classes.dex
-$BT/zipalign -f 4 app.unsigned.apk app.aligned.apk
-$BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android \
-  --out LANWake.apk app.aligned.apk
+SDK=~/android-sdk ./build.sh            # → build/LANWake.apk (debug key)
 ```
 
-(Signed with a debug key here — generate your own keystore for release.)
+For a release build, sign with your own keystore:
+
+```sh
+keytool -genkeypair -v -keystore release.jks -alias lanwake \
+  -keyalg RSA -keysize 4096 -validity 10000
+KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=lanwake ./build.sh
+```
+
+The UI is built in code (`MainActivity`), icons are drawn on a `Canvas`
+(`IconDrawable`), and the only resources are the launcher icon in `res/`.
+Play Store graphics live in `store/`.
 
 ## Install
 
