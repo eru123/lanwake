@@ -34,20 +34,22 @@ npm run build
 
 Edit `src/site.ts`. The tests check that the legal pages use the same email, publisher and governing law, so update the Markdown files at the same time.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-Create a Pages project from the GitHub repository with these settings:
+The site deploys as a Worker with static assets. `wrangler.jsonc` tells Wrangler to serve the `dist` folder. Create a Workers Builds project from the GitHub repository with these settings:
 
 | Setting | Value |
 | --- | --- |
 | Root directory | `web` |
 | Build command | `npm ci && npm run build` |
-| Build output directory | `dist` |
-| Node.js version | From `.nvmrc` (22) |
+| Deploy command | `npx wrangler deploy` |
+| Build watch include paths | `web/*` |
 
-Then add the custom domain `lanwake.skiddph.com` in the Pages project.
+The `name` in `wrangler.jsonc` must match the Worker name in Cloudflare. Then add the custom domain `lanwake.skiddph.com` in the Worker's Domains and Routes settings.
 
-`public/_headers` sets the security headers, and `public/_redirects` sets the short addresses. Pages serves `dist/404.html` for unknown paths.
+Do not remove `wrangler.jsonc`. Without it, `wrangler deploy` tries to reconfigure the project and breaks the build.
+
+`public/_headers` sets the security headers, and `public/_redirects` sets the short addresses. Workers serves `dist/404.html` for unknown paths.
 
 ## Security headers
 
