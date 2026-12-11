@@ -3,43 +3,66 @@ package com.jericho.wol;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
-import android.net.wifi.WifiManager;
+import android.content.pm.ServiceInfo;
+import android.graphics.Color;
+import android.graphics.drawable.Icon;
+import android.os.Build;
 import android.os.IBinder;
 
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.util.ArrayList;
-import java.util.List;
+import java.text.DateFormat;
+import java.util.Date;
 
+/** Foreground service that re-sends the magic packet every 60 seconds ("Keep awake"). */
 public class WakeService extends Service {
+
+    static final String PREFS = "service";
+    static final String KEY_MAC = "active_mac";
+    static final String KEY_NAME = "active_name";
+    static final String ACTION_STOP = "com.jericho.wol.STOP";
 
     static final String CHANNEL_ID = "lanwake_service";
     static final int NOTIF_ID = 1;
-    static final long INTERVAL_MS = 60_000; // 1 minute
-    private Thread worker;
-    private volatile boolean running = true;
+    static final long INTERVAL_MS = 60_000;
+
+    /** True while the service is alive; the UI reads this to sync the switch. */
+    static volatile boolean running;
+
+    private volatile Thread worker;
+    private Icon smallIcon;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
+        smallIcon = Icon.createWithBitmap(IconDrawable.bitmap(IconDrawable.POWER, Color.WHITE, 96));
         createChannel();
-        Notification notif = buildNotification("Ready — will send every 60s");
-        startForeground(NOTIF_ID, notif);
+        Notification n = buildNotification("Starting…");
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } else {
+            startForeground(NOTIF_ID, n);
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && "STOP".equals(intent.getAction())) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (worker == null) {
-            worker = new Thread(new WakeLoop());
+        if (getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_MAC, null) == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (worker == null || !worker.isAlive()) {
+            worker = new Thread(new WakeLoop(), "lanwake-loop");
             worker.start();
+        } else {
+            worker.interrupt(); // device changed: send now instead of waiting for the next tick
         }
         return START_STICKY;
     }
@@ -47,8 +70,17 @@ public class WakeService extends Service {
     @Override
     public void onDestroy() {
         running = false;
-        if (worker != null) worker.interrupt();
+        if (worker != null) {
+            Thread t = worker;
+            worker = null;
+            t.interrupt();
+        }
         super.onDestroy();
+    }
+
+    /** Android 15+ limits dataSync services to 6h/day; stop cleanly when the limit is hit. */
+    public void onTimeout(int startId) {
+        stopSelf();
     }
 
     @Override
@@ -56,82 +88,65 @@ public class WakeService extends Service {
 
     private class WakeLoop implements Runnable {
         public void run() {
-            while (running) {
-                String mac = getSharedPreferences("service", MODE_PRIVATE)
-                        .getString("active_mac", "F8:B1:56:BC:C1:63");
-                byte[] packet = MainActivity.buildMagicPacket(mac);
-                if (packet != null) {
-                    List<InetAddress> targets = getTargets();
-                    int sent = sendBurst(packet, targets);
-                    final String text = "Sent ×" + sent + " → " + mac + "  (every 60s)";
-                    updateNotification(text);
-                }
+            Thread me = Thread.currentThread();
+            while (worker == me) {
+                String mac = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_MAC, null);
+                if (mac == null) { stopSelf(); return; }
+                int sent = WolSender.send(getApplicationContext(), mac, 2, 150);
+                String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
+                updateNotification(sent > 0
+                        ? "Last packet sent " + time + " · every 60 s"
+                        : "Couldn't send at " + time + " — not on Wi-Fi?");
                 try {
                     Thread.sleep(INTERVAL_MS);
                 } catch (InterruptedException e) {
-                    return;
+                    if (worker != me) return; // stopped; otherwise loop and send immediately
                 }
             }
         }
-    }
-
-    private List<InetAddress> getTargets() {
-        List<InetAddress> targets = new ArrayList<>();
-        try {
-            targets.add(InetAddress.getByName("255.255.255.255"));
-            WifiManager wifi = (WifiManager) getApplicationContext()
-                    .getSystemService(Context.WIFI_SERVICE);
-            int ip = wifi.getConnectionInfo().getIpAddress();
-            if (ip != 0) {
-                int subnet = ip & 0xFFFFFF00;
-                targets.add(InetAddress.getByAddress(new byte[]{
-                        (byte) (subnet >> 24 & 0xFF), (byte) (subnet >> 16 & 0xFF),
-                        (byte) (subnet >> 8 & 0xFF), (byte) 0xFF}));
-            }
-        } catch (Exception ignored) {}
-        return targets;
-    }
-
-    static int sendBurst(byte[] packet, List<InetAddress> targets) {
-        int sent = 0;
-        try (DatagramSocket socket = new DatagramSocket()) {
-            socket.setBroadcast(true);
-            for (int r = 0; r < 2; r++) {
-                for (InetAddress addr : targets) {
-                    try {
-                        socket.send(new DatagramPacket(packet, packet.length, addr, 9));
-                        sent++;
-                    } catch (Exception ignored) {}
-                }
-                try { Thread.sleep(150); } catch (InterruptedException ignored) { return sent; }
-            }
-        } catch (Exception ignored) {}
-        return sent;
     }
 
     private void createChannel() {
+        if (Build.VERSION.SDK_INT < 26) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL_ID,
-                "Background wake service", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("Sends Wake-on-LAN packets every minute");
+                "Keep awake", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("Shown while LAN Wake re-sends wake packets in the background");
+        ch.setShowBadge(false);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
     }
 
+    @SuppressWarnings("deprecation")
     private Notification buildNotification(String text) {
-        Notification.Builder b;
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            b = new Notification.Builder(this, CHANNEL_ID);
-        } else {
-            b = new Notification.Builder(this);
-        }
-        return b.setContentTitle("LAN Wake — running")
+        String name = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_NAME, "your device");
+
+        Intent open = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent openPi = PendingIntent.getActivity(this, 0, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent stop = new Intent(this, WakeService.class).setAction(ACTION_STOP);
+        PendingIntent stopPi = PendingIntent.getService(this, 1, stop,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+        b.setContentTitle("Keeping " + name + " awake")
                 .setContentText(text)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                .setSmallIcon(smallIcon)
+                .setColor(Color.parseColor("#0FAF7E"))
+                .setContentIntent(openPi)
+                .addAction(new Notification.Action.Builder(smallIcon, "Stop", stopPi).build())
                 .setOngoing(true)
-                .build();
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setCategory(Notification.CATEGORY_SERVICE);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
+        return b.build();
     }
 
     private void updateNotification(String text) {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        nm.notify(NOTIF_ID, buildNotification(text));
+        if (!running) return;
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE))
+                .notify(NOTIF_ID, buildNotification(text));
     }
 }
