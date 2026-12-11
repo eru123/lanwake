@@ -12,11 +12,26 @@ KEYSTORE=${KEYSTORE:-$HOME/.android/debug.keystore}
 KS_PASS=${KS_PASS:-android}
 KEY_ALIAS=${KEY_ALIAS:-}
 
-rm -rf build && mkdir -p build/obj build/dex
+for tool in javac zip "$BT/d8" "$BT/aapt2" "$BT/zipalign" "$BT/apksigner"; do
+  command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
+done
+[ -f "$JAR" ] || { echo "android.jar not found at $JAR. Set SDK or JAR." >&2; exit 1; }
+
+# A fresh machine or CI runner has no debug key, so create one with the
+# standard Android debug values.
+if [ "$KEYSTORE" = "$HOME/.android/debug.keystore" ] && [ ! -f "$KEYSTORE" ]; then
+  echo "Creating debug keystore"
+  mkdir -p "$HOME/.android"
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+fi
+
+rm -rf build/obj build/dex build/res.zip build/app.*.apk && mkdir -p build/obj build/dex
 
 echo "Compiling Java"
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" \
-  -d build/obj src/com/jericho/wol/*.java
+  -d build/obj src/com/skiddph/lanwake/*.java
 
 echo "Converting to DEX"
 "$BT/d8" --release --lib "$JAR" --min-api 24 --output build/dex \
