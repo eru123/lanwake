@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-34"
+
+      - name: Check writing style
+        run: |
+          if grep -rnP '\x{2014}|\x{2013}|\x{2192}' --include='*.java' --include='*.md' --include='*.sh' --include='*.xml' --include='*.yml' --include='*.ts' --include='*.tsx' --include='*.css' --include='*.mjs' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git . ; then
+            echo "Found an em dash, en dash or arrow. See AGENTS.md." >&2
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: SDK="$ANDROID_HOME" ./test.sh
+
+      - name: Build APK
+        run: SDK="$ANDROID_HOME" ./build.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LANWake-debug
+          path: build/LANWake.apk
+          retention-days: 14
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high
