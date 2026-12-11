@@ -1,4 +1,4 @@
-package com.jericho.wol;
+package com.skiddph.lanwake;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
@@ -52,6 +52,28 @@ final class WolSender {
         return sb.toString();
     }
 
+    /** Keeps the first {@code max} hex digits of the input, in upper case. Drops all other characters. */
+    static String hexDigits(String raw, int max) {
+        StringBuilder hex = new StringBuilder();
+        for (int i = 0; i < raw.length() && hex.length() < max; i++) {
+            char ch = Character.toUpperCase(raw.charAt(i));
+            if ((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F')) hex.append(ch);
+        }
+        return hex.toString();
+    }
+
+    /** Returns the IPv4 broadcast address for an address and prefix length from 0 to 32. */
+    static byte[] subnetBroadcast(byte[] ipv4, int prefix) {
+        if (ipv4 == null || ipv4.length != 4 || prefix < 0 || prefix > 32) {
+            throw new IllegalArgumentException("need 4 bytes and a prefix from 0 to 32");
+        }
+        int addr = ((ipv4[0] & 0xFF) << 24) | ((ipv4[1] & 0xFF) << 16) | ((ipv4[2] & 0xFF) << 8) | (ipv4[3] & 0xFF);
+        // Java masks shift counts to 5 bits, so a shift by 32 does nothing. Prefix 0 needs its own case.
+        int mask = prefix == 0 ? 0 : (0xFFFFFFFF << (32 - prefix));
+        int bc = addr | ~mask;
+        return new byte[]{(byte) (bc >>> 24), (byte) (bc >>> 16), (byte) (bc >>> 8), (byte) bc};
+    }
+
     static byte[] buildMagicPacket(String macStr) {
         String clean = normalizeMac(macStr);
         if (clean == null) return null;
@@ -100,14 +122,8 @@ final class WolSender {
                 InetAddress a = la.getAddress();
                 if (!(a instanceof Inet4Address)) continue;
                 ip = a.getHostAddress();
-                int prefix = la.getPrefixLength();
-                byte[] b = a.getAddress();
-                int addr = ((b[0] & 0xFF) << 24) | ((b[1] & 0xFF) << 16) | ((b[2] & 0xFF) << 8) | (b[3] & 0xFF);
-                int mask = prefix == 0 ? 0 : (0xFFFFFFFF << (32 - prefix));
-                int bc = addr | ~mask;
                 try {
-                    broadcast = InetAddress.getByAddress(new byte[]{
-                            (byte) (bc >>> 24), (byte) (bc >>> 16), (byte) (bc >>> 8), (byte) bc});
+                    broadcast = InetAddress.getByAddress(subnetBroadcast(a.getAddress(), la.getPrefixLength()));
                 } catch (Exception ignored) {}
                 break;
             }

@@ -1,4 +1,4 @@
-package com.jericho.wol;
+package com.skiddph.lanwake;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -21,7 +21,7 @@ public class WakeService extends Service {
     static final String PREFS = "service";
     static final String KEY_MAC = "active_mac";
     static final String KEY_NAME = "active_name";
-    static final String ACTION_STOP = "com.jericho.wol.STOP";
+    static final String ACTION_STOP = "com.skiddph.lanwake.STOP";
 
     static final String CHANNEL_ID = "lanwake_service";
     static final int NOTIF_ID = 1;

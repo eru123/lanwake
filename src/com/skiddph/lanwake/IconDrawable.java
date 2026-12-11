@@ -1,4 +1,4 @@
-package com.jericho.wol;
+package com.skiddph.lanwake;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;

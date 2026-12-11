@@ -1,4 +1,4 @@
-package com.jericho.wol;
+package com.skiddph.lanwake;
 
 import android.content.Context;
 import android.content.res.Configuration;

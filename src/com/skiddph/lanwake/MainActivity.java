@@ -1,4 +1,4 @@
-package com.jericho.wol;
+package com.skiddph.lanwake;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -883,12 +883,7 @@ public class MainActivity extends Activity {
         public void afterTextChanged(Editable s) {
             if (busy) return;
             String raw = s.toString();
-            StringBuilder hex = new StringBuilder();
-            for (int i = 0; i < raw.length() && hex.length() < 12; i++) {
-                char ch = Character.toUpperCase(raw.charAt(i));
-                if ((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F')) hex.append(ch);
-            }
-            String formatted = WolSender.formatMac(hex.toString());
+            String formatted = WolSender.formatMac(WolSender.hexDigits(raw, 12));
             if (!formatted.equals(raw)) {
                 busy = true;
                 s.replace(0, s.length(), formatted);
