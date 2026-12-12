@@ -11,20 +11,23 @@ Thank you for your help. This guide tells you how to report problems and send ch
 
 ## Set up
 
-You need these tools:
+To work on the Android app, you need these tools:
 
 - JDK 17 or later
 - Android SDK command-line tools with build-tools 35.0.0 and platform android-34
 - `zip` and `bash`
 
-Clone the repository, then run the tests and the build:
+Clone the repository, then run the tests and the build from the `android/` folder:
 
 ```sh
+cd android
 SDK=~/android-sdk ./test.sh
 SDK=~/android-sdk ./build.sh
 ```
 
-Install `build/LANWake.apk` on a phone to try your change.
+Install `android/build/LANWake.apk` on a phone to try your change.
+
+To work on the website, read [web/README.md](web/README.md).
 
 ## Code rules
 
@@ -32,7 +35,7 @@ The full rules are in [AGENTS.md](AGENTS.md). They apply to people and to tools.
 
 1. Write Java 8 source. Do not use lambdas.
 2. Do not add libraries, Gradle or AndroidX.
-3. Add a test in `test/` for each change to pure logic.
+3. Add a test in `android/test/` for each change to pure logic.
 4. Write comments that explain why, not what.
 5. Do not add a permission without approval.
 
@@ -50,7 +53,7 @@ Use plain, short sentences in code comments, UI text and docs. Do not use em das
 
 1. Create a branch from `main`.
 2. Make your change and add tests.
-3. Run `./test.sh` and `./build.sh`. Both must pass.
+3. Run `android/test.sh` and `android/build.sh` for an Android change, or `npm test` and `npm run build` in `web/` for a website change. All must pass.
 4. Add an entry under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) if users can see the change.
 5. Open a pull request and complete the template.
 

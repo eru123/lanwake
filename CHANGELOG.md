@@ -6,16 +6,17 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 
 ### Added
 
-- Unit tests for MAC parsing, magic packet layout and broadcast address math. Run them with `./test.sh`.
+- Unit tests for MAC parsing, magic packet layout and broadcast address math. Run them with `android/test.sh`.
 - CI workflow that runs the tests and the build on each push and pull request.
 - License, security policy, privacy policy, contributing guide, code of conduct and support guide.
 - Issue templates, a pull request template and agent instructions.
-- Google Play store graphics and listing text in `store/`.
+- Google Play store graphics and listing text in `android/store/`.
 - Website in `web/` for lanwake.skiddph.com, built with React 19 and pre-rendered for Cloudflare Pages. It has the privacy policy, terms of use, data safety, data deletion, support and security pages.
 
 ### Changed
 
 - The package name is now `com.skiddph.lanwake`. Install it as a new app.
+- The Android app files moved into the `android/` folder. Run the build and test scripts from there.
 - `build.sh` checks for the required tools and creates a debug key when none exists.
 - The writing style of the README, code comments and UI text is now plain and short.
 
