@@ -4,6 +4,8 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [2.1] - 2026-12-12
+
 ### Added
 
 - `android/bundle.sh` builds and signs the Play bundle, and checks that the bundle contains the resources.
@@ -12,6 +14,7 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 - License, security policy, privacy policy, contributing guide, code of conduct and support guide.
 - Issue templates, a pull request template and agent instructions.
 - Google Play store graphics and listing text in `android/store/`.
+- F-Droid metadata in `android/fastlane/` and a draft build recipe in `android/fdroid/`.
 - Website in `web/` for lanwake.skiddph.com, built with React 19 and pre-rendered for Cloudflare Pages. It has the privacy policy, terms of use, data safety, data deletion, support and security pages.
 
 ### Changed

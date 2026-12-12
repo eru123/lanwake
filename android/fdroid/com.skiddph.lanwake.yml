@@ -1,0 +1,31 @@
+# Draft recipe for the fdroiddata repository. Copy to metadata/com.skiddph.lanwake.yml.
+Categories:
+  - Connectivity
+License: MIT
+AuthorName: eru123
+WebSite: https://lanwake.skiddph.com
+SourceCode: https://github.com/eru123/lanwake
+IssueTracker: https://github.com/eru123/lanwake/issues
+Changelog: https://github.com/eru123/lanwake/blob/HEAD/CHANGELOG.md
+
+AutoName: LAN Wake
+
+RepoType: git
+Repo: https://github.com/eru123/lanwake.git
+
+Builds:
+  - versionName: '2.1'
+    versionCode: 5
+    commit: v2.1
+    subdir: android
+    sudo:
+      - apt-get update
+      - apt-get install -y zip
+    output: build/LANWake.apk
+    build: SDK=$$SDK$$ ./build.sh
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+UpdateCheckData: AndroidManifest.xml|android:versionCode="(\d+)"|.|android:versionName="([\d.]+)"
+CurrentVersion: '2.1'
+CurrentVersionCode: 5

@@ -1,0 +1,2 @@
+The app now uses the package name com.skiddph.lanwake. Install it as a new app.
+The app targets Android 16 (API 36).

@@ -1,0 +1,12 @@
+LAN Wake turns on computers on your local network with a Wake-on-LAN magic packet.
+
+<ul>
+<li>Wake a saved computer with one tap.</li>
+<li>Save each computer by name and MAC address.</li>
+<li>Keep awake: re-send the packet every 60 seconds in the background.</li>
+<li>Light and dark mode.</li>
+</ul>
+
+LAN Wake has no ads and no accounts. It does not collect or share your data.
+
+Your phone and the computer must be on the same network. Turn on Wake-on-LAN in the computer's BIOS or UEFI and in its network adapter settings.
