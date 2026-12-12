@@ -4,6 +4,16 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-12
+
+### Added
+
+- Manual GitHub release workflow that builds the signed APK and attaches it to a release.
+
+### Changed
+
+- CI installs platform 36, to match `build.sh`.
+
 ## [2.1] - 2026-12-12
 
 ### Added
