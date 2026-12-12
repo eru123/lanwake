@@ -1,3 +1,4 @@
+import { GitHubButton } from "../components/GitHubButton";
 import { PlayButton } from "../components/PlayButton";
 import { SchematicTall, SchematicWide } from "../components/Schematic";
 import { site } from "../site";
@@ -51,7 +52,7 @@ export function Home() {
           <p>LAN Wake sends a Wake-on-LAN packet across your home or office network. The computer with the matching address turns on. The others keep sleeping.</p>
           <div className="act">
             <PlayButton />
-            <a className="ul" href={site.githubUrl} rel="noopener noreferrer">Source on GitHub</a>
+            <GitHubButton />
           </div>
         </div>
       </div>
@@ -60,19 +61,29 @@ export function Home() {
         <div className="wrap">
           <div className="sh"><span className="no">02 / The app</span><h2>Everything is <i>one tap</i> away.</h2></div>
           <div className="anno">
+            <div className="side l">
+              <span className="ln n1" aria-hidden="true" />
+              <span className="ln n3" aria-hidden="true" />
+              {[callouts[0], callouts[2]].map((c) => (
+                <div key={c.k} className={`call ${c.cls}`}>
+                  <div className="k">{c.k}</div>
+                  <h3>{c.h}</h3>
+                  <p>{c.p}</p>
+                </div>
+              ))}
+            </div>
             <img src="/img/app-home.webp" width="420" height="790" alt="The LAN Wake home screen with a power button and a list of saved computers." />
-            <svg className="leaders" viewBox="0 0 1120 720" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M330 120H560M330 470H520M790 330H600M790 580H690" />
-              <circle cx="560" cy="120" r="3.5" /><circle cx="520" cy="470" r="3.5" />
-              <circle cx="600" cy="330" r="3.5" /><circle cx="690" cy="580" r="3.5" />
-            </svg>
-            {callouts.map((c) => (
-              <div key={c.k} className={`call ${c.cls}`}>
-                <div className="k">{c.k}</div>
-                <h3>{c.h}</h3>
-                <p>{c.p}</p>
-              </div>
-            ))}
+            <div className="side r">
+              <span className="ln n2" aria-hidden="true" />
+              <span className="ln n4" aria-hidden="true" />
+              {[callouts[1], callouts[3]].map((c) => (
+                <div key={c.k} className={`call ${c.cls}`}>
+                  <div className="k">{c.k}</div>
+                  <h3>{c.h}</h3>
+                  <p>{c.p}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

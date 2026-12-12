@@ -47,4 +47,4 @@ If this policy changes, the new version replaces this one with a new effective d
 
 ## Contact
 
-Email support@skiddph.com, or open an issue at https://github.com/eru123/lanwake/issues.
+Email jericho@skiddph.com, or open an issue at https://github.com/eru123/lanwake/issues.

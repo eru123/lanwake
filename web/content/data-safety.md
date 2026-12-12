@@ -46,4 +46,4 @@ LAN Wake collects no data and shares no data. Everything that you save stays on 
 
 ## Contact
 
-Email support@skiddph.com with any question about your data.
+Email jericho@skiddph.com with any question about your data.

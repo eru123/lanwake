@@ -55,7 +55,6 @@ Do not remove `wrangler.jsonc`. Without it, `wrangler deploy` tries to reconfigu
 
 The site loads nothing from other origins. The fonts are self-hosted, and there are no analytics. So the content security policy allows only the site's own origin. If you add a script, style or image from another origin, you must update `public/_headers`.
 
-## Before the Play release
+## Google Play badge
 
-- Replace the text-only Google Play button in `src/components/PlayButton.tsx` with the official badge from Google. Google's brand rules require the official artwork.
-- Replace `public/img/app-home.webp` with a real screen capture if the app UI changes.
+`public/img/google-play-badge.svg` is Google's official badge. Do not edit or recolor it. Replace the file only with a new official badge from Google.

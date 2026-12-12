@@ -15,7 +15,7 @@ Do not open a public issue for a security problem.
 2. Select "Report a vulnerability".
 3. Describe the problem, the affected version and the steps to reproduce it.
 
-If you cannot use GitHub, email support@skiddph.com with the subject "Security".
+If you cannot use GitHub, email jericho@skiddph.com with the subject "Security".
 
 ## What to expect
 

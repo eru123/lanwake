@@ -26,4 +26,4 @@ Uninstalling the app also deletes all of its data.
 
 ## Questions
 
-Email support@skiddph.com.
+Email jericho@skiddph.com.

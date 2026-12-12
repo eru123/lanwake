@@ -35,13 +35,22 @@ i { font-style: italic; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 16px; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 10; }
 
-.play {
-  display: inline-flex; flex-direction: column; justify-content: center;
-  background: var(--ink); color: #fff; border-radius: 9px; padding: 9px 20px; min-height: 52px;
+.play-badge { display: inline-flex; border-radius: 10px; }
+.play-badge img { display: block; height: 60px; width: auto; }
+.play-badge:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
+.store {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 22px 8px 16px;
+  background: var(--ink); color: #fff; border: 1.5px solid var(--ink); border-radius: 10px;
+  transition: background .15s, color .15s;
 }
-.play small { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
-.play b { font-size: 19px; font-weight: 600; line-height: 1.15; }
-.play:hover { background: #000; }
+.store svg { flex: none; }
+.store-text { display: flex; flex-direction: column; line-height: 1.1; }
+.store small { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.store b { font-size: 20px; font-weight: 600; margin-top: 2px; }
+.store:hover { background: #000; }
+.store.alt { background: transparent; color: var(--ink); }
+.store.alt:hover { background: var(--ink); color: #fff; }
+.store:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
 
 /* Header */
 .top { display: flex; align-items: center; height: 76px; gap: 30px; position: relative; }
@@ -117,14 +126,25 @@ h1 i, h2 i { color: var(--g); }
 .sh .no { font-family: var(--mono); font-size: 13px; color: var(--soft); padding-top: 14px; text-transform: uppercase; }
 h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.4vw, 64px); line-height: 1; letter-spacing: -.015em; }
 
-.anno { position: relative; height: 720px; }
-.anno img { position: absolute; left: 50%; margin-left: -190px; width: 380px; top: 0; }
-.anno .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
-.leaders path { stroke: var(--ink); stroke-width: 1.2; fill: none; vector-effect: non-scaling-stroke; }
-.leaders circle { fill: var(--ink); }
-.call { position: absolute; width: 300px; }
-.call.c1 { left: 0; top: 80px; } .call.c3 { left: 0; top: 430px; }
-.call.c2 { right: 0; top: 290px; } .call.c4 { right: 0; top: 540px; }
+.anno { position: relative; height: 715px; display: grid; grid-template-columns: 1fr 380px 1fr; }
+.anno img { width: 380px; height: 715px; }
+.anno .side { position: relative; }
+.call { position: absolute; width: calc(100% - 36px); max-width: 300px; }
+.side.l .call { left: 0; } .side.r .call { right: 0; }
+.call.c1 { top: 74px; } .call.c3 { top: 433px; }
+.call.c2 { top: 276px; } .call.c4 { top: 557px; }
+/* Each line ends on the part of the screenshot it describes. The screenshot is
+   380px wide, so the end offsets in px stay correct at every page width. */
+.ln { position: absolute; height: 0; border-top: 1.2px solid var(--ink); }
+.ln::after { content: ""; position: absolute; top: -4.2px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.side.l .ln { left: calc(min(300px, 100% - 36px) + 12px); }
+.side.l .ln::after { right: -3.5px; }
+.side.r .ln { right: calc(min(300px, 100% - 36px) + 12px); }
+.side.r .ln::after { left: -3.5px; }
+.ln.n1 { top: 106px; right: -24px; }
+.ln.n3 { top: 465px; right: -24px; }
+.ln.n2 { top: 308px; left: -136px; }
+.ln.n4 { top: 589px; left: -42px; }
 .call .k { font-family: var(--mono); font-size: 12px; color: var(--g); margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
 .call h3 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
 .call p { color: var(--soft); line-height: 1.55; font-size: 15.5px; }
@@ -222,10 +242,12 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.4vw, 
   .sec { padding: 72px 0; }
   .sh { grid-template-columns: 1fr; gap: 8px; margin-bottom: 36px; }
   .sh .no { padding-top: 0; }
-  .anno { height: auto; display: grid; gap: 24px; }
-  .anno img { position: static; margin: 0 auto 16px; width: 300px; }
-  .anno .leaders { display: none; }
-  .call { position: static; width: auto; border-top: 1px solid var(--rule); padding-top: 16px; }
+  .anno { height: auto; display: flex; flex-direction: column; gap: 24px; }
+  .anno img { order: -1; margin: 0 auto 16px; width: 300px; height: auto; }
+  .anno .side { display: contents; }
+  .ln { display: none; }
+  .call.c1 { order: 1; } .call.c2 { order: 2; } .call.c3 { order: 3; } .call.c4 { order: 4; }
+  .call { position: static; width: auto; max-width: none; border-top: 1px solid var(--rule); padding-top: 16px; }
   .inout { grid-template-columns: 1fr; }
   .inout > div { padding: 24px; }
   .inout > div + div { border-left: 0; border-top: 1.5px solid var(--ink); }

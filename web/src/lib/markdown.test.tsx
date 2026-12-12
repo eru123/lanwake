@@ -103,8 +103,8 @@ describe("inline", () => {
   });
 
   it("links email addresses", () => {
-    expect(html("Email support@skiddph.com, or")).toBe(
-      'Email <a href="mailto:support@skiddph.com">support@skiddph.com</a>, or',
+    expect(html("Email jericho@skiddph.com, or")).toBe(
+      'Email <a href="mailto:jericho@skiddph.com">jericho@skiddph.com</a>, or',
     );
   });
 

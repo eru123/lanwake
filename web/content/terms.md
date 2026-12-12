@@ -44,4 +44,4 @@ The laws of the Republic of the Philippines govern these terms.
 
 ## Contact
 
-Email support@skiddph.com, or open an issue at https://github.com/eru123/lanwake/issues.
+Email jericho@skiddph.com, or open an issue at https://github.com/eru123/lanwake/issues.

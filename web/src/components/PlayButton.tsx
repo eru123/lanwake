@@ -1,12 +1,11 @@
 import { site } from "../site";
 
-// Google's brand rules require the official badge artwork for the Play logo.
-// Until that file is added to public/img, this button uses text only.
+// The image is Google's official "Get it on Google Play" badge. Keep its
+// proportions, and do not edit or recolor it. Google's brand rules apply.
 export function PlayButton() {
   return (
-    <a className="play" href={site.playUrl} rel="noopener noreferrer">
-      <small>Get it on</small>
-      <b>Google Play</b>
+    <a className="play-badge" href={site.playUrl} rel="noopener noreferrer">
+      <img src="/img/google-play-badge.svg" width="202" height="60" alt="Get it on Google Play" />
     </a>
   );
 }

@@ -4,7 +4,7 @@ export const site = {
   name: "LAN Wake",
   url: "https://lanwake.skiddph.com",
   publisher: "Skiddph",
-  email: "support@skiddph.com",
+  email: "jericho@skiddph.com",
   governingLaw: "the Republic of the Philippines",
   packageName: "com.skiddph.lanwake",
   playUrl: "https://play.google.com/store/apps/details?id=com.skiddph.lanwake",
