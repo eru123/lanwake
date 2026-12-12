@@ -6,6 +6,7 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 
 ### Added
 
+- `android/bundle.sh` builds and signs the Play bundle, and checks that the bundle contains the resources.
 - Unit tests for MAC parsing, magic packet layout and broadcast address math. Run them with `android/test.sh`.
 - CI workflow that runs the tests and the build on each push and pull request.
 - License, security policy, privacy policy, contributing guide, code of conduct and support guide.
@@ -16,6 +17,7 @@ This file lists the changes in each release. The format follows [Keep a Changelo
 ### Changed
 
 - The package name is now `com.skiddph.lanwake`. Install it as a new app.
+- The app targets Android 16 (API 36) and builds against platform 36. Before this change, `build.sh` forced API 34.
 - The Android app files moved into the `android/` folder. Run the build and test scripts from there.
 - `build.sh` checks for the required tools and creates a debug key when none exists.
 - The writing style of the README, code comments and UI text is now plain and short.

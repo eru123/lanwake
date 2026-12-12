@@ -8,7 +8,7 @@ This file is the binding contract for every AI agent and every automated tool th
 - The Android package name is `com.skiddph.lanwake`. Do not change it, because Google Play uses it as the permanent app ID.
 - The build uses `javac`, `d8`, `aapt2`, `zipalign` and `apksigner` through `android/build.sh`. There is no Gradle and there is no Android Studio project.
 - The Android app has no third-party libraries and no AndroidX.
-- `minSdk` is 24. `targetSdk` is 34.
+- `minSdk` is 24. `targetSdk` is 36. The manifest is the only place that sets them for the build.
 
 ## Commands
 
@@ -81,5 +81,5 @@ These rules apply to code comments, UI text, docs, commit messages and pull requ
 ## Release rules
 
 1. Increase `versionCode` in `android/AndroidManifest.xml` for every Play upload.
-2. Sign release builds with the upload key. The key stays outside the repository.
+2. Build the Play bundle with `android/bundle.sh`. Sign it with the upload key. The key stays outside the repository.
 3. Follow the release checklist in the maintainer's Google Play doc before each release.

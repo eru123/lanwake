@@ -6,7 +6,7 @@ Run every command in this file from the `android/` folder.
 
 ## Build
 
-You need a JDK and the Android SDK command-line tools: build-tools 35 and platform 34.
+You need a JDK and the Android SDK command-line tools: build-tools 35 and platform 36.
 
 ```sh
 SDK=~/android-sdk ./build.sh
@@ -28,6 +28,16 @@ KEYSTORE=release.jks KS_PASS=... KEY_ALIAS=lanwake ./build.sh
 ```
 
 Keep `release.jks` and its password in a safe place outside the repo. You need the same key for every update.
+
+## Build the Play bundle
+
+Google Play needs an Android App Bundle (`.aab`), not an APK. Download `bundletool-all` from the [bundletool releases](https://github.com/google/bundletool/releases). Then build and sign the bundle with your upload key:
+
+```sh
+BUNDLETOOL=~/bundletool.jar KEYSTORE=upload.jks KEY_ALIAS=lanwake ./bundle.sh
+```
+
+The output is `build/LANWake.aab`. The script asks for the keystore password. It refuses to run without a key, because Play rejects a bundle signed with the debug key. It checks that the bundle is valid and contains the resources.
 
 ## Test
 

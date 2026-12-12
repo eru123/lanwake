@@ -14,7 +14,7 @@ Thank you for your help. This guide tells you how to report problems and send ch
 To work on the Android app, you need these tools:
 
 - JDK 17 or later
-- Android SDK command-line tools with build-tools 35.0.0 and platform android-34
+- Android SDK command-line tools with build-tools 35.0.0 and platform android-36
 - `zip` and `bash`
 
 Clone the repository, then run the tests and the build from the `android/` folder:

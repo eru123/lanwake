@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 SDK=${SDK:-$HOME/android-sdk}
 BT=${BT:-$SDK/build-tools/35.0.0}
-JAR=${JAR:-$SDK/platforms/android-34/android.jar}
+JAR=${JAR:-$SDK/platforms/android-36/android.jar}
 KEYSTORE=${KEYSTORE:-$HOME/.android/debug.keystore}
 KS_PASS=${KS_PASS:-android}
 KEY_ALIAS=${KEY_ALIAS:-}
@@ -42,7 +42,6 @@ echo "Compiling resources"
 
 echo "Linking"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml \
-  --min-sdk-version 24 --target-sdk-version 34 \
   -o build/app.unsigned.apk build/res.zip
 
 echo "Packaging"

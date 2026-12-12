@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK=${SDK:-$HOME/android-sdk}
-JAR=${JAR:-$SDK/platforms/android-34/android.jar}
+JAR=${JAR:-$SDK/platforms/android-36/android.jar}
 
 if [ ! -f "$JAR" ]; then
   echo "android.jar not found at $JAR. Set SDK or JAR." >&2
