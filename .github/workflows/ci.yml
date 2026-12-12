@@ -34,15 +34,17 @@ jobs:
 
       - name: Run unit tests
         run: SDK="$ANDROID_HOME" ./test.sh
+        working-directory: android
 
       - name: Build APK
         run: SDK="$ANDROID_HOME" ./build.sh
+        working-directory: android
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: LANWake-debug
-          path: build/LANWake.apk
+          path: android/build/LANWake.apk
           retention-days: 14
 
   web:
